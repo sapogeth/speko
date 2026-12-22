@@ -81,13 +81,13 @@ export function useVoiceConversation(
         onMessage: (message: ConversationMessage) => {
           setMessages((prev) => {
             if (!message.isFinal) {
-              const lastIdx = prev.findLastIndex(
-                (m) => m.source === message.source && !m.isFinal
-              );
-              if (lastIdx !== -1) {
-                const next = [...prev];
-                next[lastIdx] = message;
-                return next;
+              for (let index = prev.length - 1; index >= 0; index -= 1) {
+                const previous = prev[index];
+                if (previous.source === message.source && !previous.isFinal) {
+                  const next = [...prev];
+                  next[index] = message;
+                  return next;
+                }
               }
             }
             return [...prev, message];
