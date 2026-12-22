@@ -1,14 +1,19 @@
-# Speko SDK workspace
+# Speko · Voice API clients
 
-Go client, React hooks, and a Next.js demo for Speko voice APIs. The Go package exposes streaming transcription and completions, speech synthesis, and session management. The React hooks connect the browser to a voice session, with the API key kept in the demo's server route.
+A Go streaming client and React hooks for Speko voice sessions, with a Next.js demo that keeps service credentials on the server.
 
-| Path | Start here |
-| --- | --- |
-| [packages/go](packages/go/README.md) | API client, streaming and cancellation examples |
-| [packages/react](packages/react/README.md) | Hooks for voice sessions, transcription, synthesis, and microphone input |
-| [apps/demo](apps/demo) | Next.js app with a server-side session endpoint |
+<picture>
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="docs/visuals/workflow-mobile.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/visuals/workflow.png">
+  <source media="(max-width: 600px)" srcset="docs/visuals/workflow-mobile.gif">
+  <img src="docs/visuals/workflow.gif" alt="Capture browser audio, open a service session with routing preferences, and read the resulting stream and routing data." width="1200">
+</picture>
+
+[Go client](packages/go/README.md) · [React hooks](packages/react/README.md) · [Next.js demo](apps/demo)
 
 ## Reproduce locally
+
+**Verified locally.** Eight Go fixture tests passed. The React workspace type check and production build passed on the [publication branch](https://github.com/sapogeth/speko/pull/1). Live voice provider calls were outside that review.
 
 With the Go toolchain declared in [go.mod](packages/go/go.mod), run the HTTP fixture tests. They use loopback and require no API key.
 
