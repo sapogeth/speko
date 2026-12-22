@@ -1,10 +1,13 @@
-# @spekoai/react
+# spekoai-react
 
-React hooks for [Speko Voice AI](https://speko.ai) — build multilingual voice agents with zero boilerplate.
+React hooks for [Speko Voice AI](https://speko.ai) for voice sessions, transcription, synthesis, and microphone input.
 
 ```bash
-npm install @spekoai/react @spekoai/client
+pnpm install --frozen-lockfile
+pnpm --filter spekoai-react build
 ```
+
+Run these commands from the workspace root. The [Next.js demo](../../apps/demo) consumes the local package.
 
 ## Hooks
 
@@ -13,7 +16,7 @@ npm install @spekoai/react @spekoai/client
 Full-duplex voice session. One hook handles transport, transcripts, mode changes, and routing metadata.
 
 ```tsx
-import { useVoiceConversation } from "@spekoai/react";
+import { useVoiceConversation } from "spekoai-react";
 
 function VoiceAgent() {
   const { status, mode, messages, routing, start, end, setMuted } =
@@ -67,7 +70,7 @@ export async function POST(req: Request) {
 One-shot speech-to-text with routing.
 
 ```tsx
-import { useTranscription, useMicrophoneStream } from "@spekoai/react";
+import { useTranscription, useMicrophoneStream } from "spekoai-react";
 
 function Transcriber() {
   const { startRecording, stopRecording, isRecording, audioLevel } =
@@ -94,7 +97,7 @@ function Transcriber() {
 One-shot text-to-speech with routing.
 
 ```tsx
-import { useSynthesis } from "@spekoai/react";
+import { useSynthesis } from "spekoai-react";
 
 function Speaker() {
   const { synthesize, isLoading } = useSynthesis({ language: "ja-JP" });
@@ -166,7 +169,7 @@ import type {
   RoutingMetadata,
   RoutingIntent,
   VoiceConversationOptions,
-} from "@spekoai/react";
+} from "spekoai-react";
 ```
 
 ## Peer dependencies
