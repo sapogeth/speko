@@ -1,43 +1,17 @@
 # spekoai-go
 
-The Go SDK for [Speko Voice AI](https://speko.ai) — routing-aware STT, TTS, and LLM completion with streaming support.
-
-```bash
-go get github.com/sapogeth/spekoai-go
-```
-
-Requires Go 1.21+.
+Go HTTP client for the [Speko voice APIs](https://docs.speko.ai). The module lives in this repository under `packages/go`. Use the Go version declared in [go.mod](go.mod).
 
 ## Quickstart
 
-```go
-package main
+From a source checkout:
 
-import (
-    "context"
-    "fmt"
-    "os"
-
-    spekoai "github.com/sapogeth/spekoai-go"
-)
-
-func main() {
-    client := spekoai.New(os.Getenv("SPEKO_API_KEY"))
-
-    // Transcribe — routes to best STT for es-MX based on live benchmarks
-    result, err := client.Transcribe(context.Background(), spekoai.TranscribeRequest{
-        Audio:    audioBytes,
-        Language: "es-MX",
-        Optimize: spekoai.OptimizeAccuracy,
-    })
-    if err != nil {
-        log.Fatal(err)
-    }
-    fmt.Println(result.Text)
-    fmt.Printf("routed to: %s/%s\n", result.Routing.Provider, result.Routing.Model)
-    // → deepgram/nova-3
-}
+```sh
+cd packages/go
+go test -v ./...
 ```
+
+The suite starts local HTTP fixtures and exercises streaming completions, cancellation, transcription, and API error handling. Start with [the transcription example in the tests](transcribe_test.go). Live transcription requires your own API key and audio input.
 
 ## Routing
 
@@ -189,6 +163,8 @@ default:
 
 ## CLI example
 
+This example makes live API calls. The output below is illustrative.
+
 ```bash
 SPEKO_API_KEY=sk_... go run ./examples/route-benchmark \
   -text "Buenos días, ¿cómo puedo ayudarle?" \
@@ -209,4 +185,4 @@ SPEKO_API_KEY=sk_... go run ./examples/route-benchmark \
 
 ## License
 
-MIT — built by [Ilyas](https://github.com/sapogeth) for [Speko (YC S26)](https://speko.ai).
+This Go module has no accompanying license file in the reviewed checkout.

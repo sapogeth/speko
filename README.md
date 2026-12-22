@@ -1,109 +1,30 @@
-# @spekoai/react
+# Speko SDK workspace
 
-> React hooks for [Speko Voice AI](https://speko.ai) — build multilingual voice agents with zero boilerplate.
+Go client, React hooks, and a Next.js demo for Speko voice APIs. The Go package exposes streaming transcription and completions, speech synthesis, and session management. The React hooks connect the browser to a voice session, with the API key kept in the demo's server route.
 
-Speko routes each STT / LLM / TTS call to the best-scoring provider for your language and optimization target, based on live benchmarks. This package wraps `@spekoai/client` in idiomatic React hooks so you don't have to manage transport, transcript accumulation, or provider-key security yourself.
+| Path | Start here |
+| --- | --- |
+| [packages/go](packages/go/README.md) | API client, streaming and cancellation examples |
+| [packages/react](packages/react/README.md) | Hooks for voice sessions, transcription, synthesis, and microphone input |
+| [apps/demo](apps/demo) | Next.js app with a server-side session endpoint |
 
-## Packages
+## Reproduce locally
 
-| Package | Description |
-|---|---|
-| [`packages/react`](./packages/react) | React hooks library — `useVoiceConversation`, `useTranscription`, `useSynthesis`, `useMicrophoneStream` |
-| [`apps/demo`](./apps/demo) | Interactive Next.js demo — live routing visualization, language switcher, code examples |
+With the Go toolchain declared in [go.mod](packages/go/go.mod), run the HTTP fixture tests. They use loopback and require no API key.
 
-## Quickstart
-
-```bash
-npm install @spekoai/react @spekoai/client
+```sh
+cd packages/go
+go test ./...
 ```
 
-```tsx
-import { useVoiceConversation } from "@spekoai/react";
+From the repository root, use pnpm for the React workspace.
 
-function VoiceAgent() {
-  const { status, mode, messages, routing, start, end } =
-    useVoiceConversation({ sessionEndpoint: "/api/speko-session" });
-
-  return (
-    <>
-      <button onClick={status === "idle" ? start : end}>
-        {status === "idle" ? "Talk" : "End"}
-      </button>
-
-      {routing && <p>Routed to: {routing.provider}/{routing.model}</p>}
-
-      {messages.map((m, i) => (
-        <div key={i}>{m.source}: {m.text}</div>
-      ))}
-    </>
-  );
-}
+```sh
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm build
 ```
 
-Add a session endpoint on your server (keeps your API key safe):
+For a live demo, copy [the environment template](apps/demo/.env.example) to `apps/demo/.env.local`, set your own Speko API key and agent ID, and run `pnpm --filter demo dev`. The checked-in React package is named `spekoai-react`. This README uses the source workspace as its installation path.
 
-```ts
-// app/api/speko-session/route.ts
-export async function POST(req: Request) {
-  const { language, optimizeFor } = await req.json();
-  const res = await fetch("https://api.speko.dev/v1/sessions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.SPEKO_API_KEY}` },
-    body: JSON.stringify({
-      agentId: process.env.SPEKO_AGENT_ID,
-      mode: "cascade",
-      intent: { language, optimizeFor },
-    }),
-  });
-  return Response.json(await res.json());
-}
-```
-
-## Hooks
-
-### `useVoiceConversation(options)`
-
-Full-duplex voice session over LiveKit. Returns `status`, `mode`, `messages`, `routing`, `start()`, `end()`, `setMuted()`, `setVolume()`, `sendMessage()`.
-
-### `useTranscription(options?)`
-
-One-shot speech-to-text with routing. Returns `transcribe(audio)`, `isLoading`, `error`.
-Routing metadata tells you which provider/model won for your language.
-
-### `useSynthesis(options?)`
-
-One-shot text-to-speech with routing. Returns `synthesize(text)`, `isLoading`, `error`.
-
-### `useMicrophoneStream()`
-
-Browser microphone access with real-time `audioLevel` (0–1) for waveform visualisation.
-
-## Routing metadata
-
-Every hook surfaces a `RoutingMetadata` object so you can show users which provider was selected:
-
-```ts
-{
-  provider: "deepgram",
-  model: "nova-3",
-  modality: "stt",
-  failoverCount: 0,
-}
-```
-
-## Run the demo locally
-
-```bash
-git clone https://github.com/sapogeth/speko
-cd spekoai-react
-pnpm install
-cp apps/demo/.env.example apps/demo/.env.local
-# optionally add SPEKO_API_KEY to run against the real API
-pnpm dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-## License
-
-MIT — built by [Ilyas](https://github.com/sapogeth) for [Speko (YC S26)](https://speko.ai).
+Routing decisions come from the service. The SDK submits routing preferences and returns the service's routing metadata. Local tests establish client behavior on controlled responses. Live provider comparisons require a configured account and a separately documented workload.
